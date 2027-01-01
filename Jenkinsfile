@@ -73,6 +73,13 @@ pipeline {
 
                             # Умовний рестарт сервісів
                             if [ '${RESTART_SERVICES}' = 'true' ]; then
+                                # Рестарт фаєрвола може стерти iptables-ланцюжки Docker, поки dockerd працює.
+                                # Тоді down проходить, а up не може створити мережу, і сайт лишається вимкненим.
+                                # Тому спершу повертаємо ланцюжки рестартом dockerd.
+                                if ! iptables -w -n -L DOCKER-USER >/dev/null 2>&1; then
+                                    echo 'Docker iptables chains are missing, restarting dockerd to restore them...'
+                                    systemctl restart docker
+                                fi
                                 echo 'Rebuilding and restarting Docker containers...'
                                 docker compose down --remove-orphans 2>/dev/null || true
                                 docker compose up -d --build
