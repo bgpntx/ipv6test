@@ -1,5 +1,14 @@
+# TLS key exchange only X25519MLKEM768 or P-384 (NIST 2026-12-30: curves under 384 bits are deprecated).
+# Caddy has no global option for curves and its default list has no secp384r1, so every HTTPS site imports this.
+(tls_groups) {
+    tls {
+        curves x25519mlkem768 secp384r1
+    }
+}
+
 # Keep ipv6.0ms.app static tester site
 ipv6.0ms.app {
+    import tls_groups
     encode zstd gzip
     log {
         output stdout
@@ -52,6 +61,7 @@ http://0ms.app {
 
 # HTTPS for 0ms.app → browsers redirect to tester; curl hits API
 0ms.app {
+    import tls_groups
     encode zstd gzip
     log {
         output stdout
@@ -75,6 +85,7 @@ http://0ms.app {
 
 # Subdomains used by the tester for active checks
 ipv6.ipv6.0ms.app {
+    import tls_groups
     encode zstd gzip
     log {
         output stdout
@@ -90,6 +101,7 @@ ipv6.ipv6.0ms.app {
 }
 
 ipv4.ipv6.0ms.app {
+    import tls_groups
     encode zstd gzip
     log {
         output stdout
